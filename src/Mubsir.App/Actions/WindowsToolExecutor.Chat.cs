@@ -29,7 +29,6 @@ internal sealed partial class WindowsToolExecutor
             return (null, ChatFailure.NoBrowser);
         }
 
-        string domain = ChatRouting.Domain(request.Site);
         long deadline = Environment.TickCount64 + (long)ChatBoxWait.TotalMilliseconds;
         bool signIn = false;
         Mubsir.Core.Context.UiNode? box = null;
@@ -44,9 +43,10 @@ internal sealed partial class WindowsToolExecutor
             }
 
             var (screen, _) = await _screen.CaptureContextAsync(ReadScope.Window, ct).ConfigureAwait(false);
-            if (screen.Domain is { } site && !site.Contains(domain, StringComparison.OrdinalIgnoreCase))
+            if (!ChatRouting.IsTrustedDestination(request.Site, screen.Url)
+                || SensitiveDetector.Evaluate(screen, _settings?.Settings.BankDomains ?? []).Sensitive)
             {
-                signIn |= site.Contains("auth", StringComparison.OrdinalIgnoreCase) || site.Contains("accounts.", StringComparison.OrdinalIgnoreCase);
+                signIn |= screen.Domain is { } site && (site.Contains("auth", StringComparison.OrdinalIgnoreCase) || site.Contains("accounts.", StringComparison.OrdinalIgnoreCase));
                 continue;
             }
 
@@ -62,6 +62,17 @@ internal sealed partial class WindowsToolExecutor
 
         bool focused = await _screen.RunUiaAsync(_ => UiaActions.SetFocus(element), UiaActionTimeout, ct).ConfigureAwait(false);
         if (!focused || ScreenNative.GetForegroundWindow() != window)
+        {
+            return (null, ChatFailure.NoBox);
+        }
+
+        var (verified, _) = await _screen.CaptureContextAsync(ReadScope.Window, ct).ConfigureAwait(false);
+        if (!ChatRouting.IsTrustedDestination(request.Site, verified.Url)
+            || SensitiveDetector.Evaluate(verified, _settings?.Settings.BankDomains ?? []).Sensitive
+            || ScreenNative.GetForegroundWindow() != window
+            || verified.Focused is not { IsEditable: true, IsEnabled: true, IsPassword: false, IsAddressBar: false, RuntimeId: not null } currentBox
+            || currentBox.RuntimeId != box.RuntimeId
+            || _settings is null || _settings.Settings.PrivateMode || _settings.Settings.MubsirPaused || !_settings.Profile.CloudConsentGiven)
         {
             return (null, ChatFailure.NoBox);
         }
@@ -86,6 +97,10 @@ internal sealed partial class WindowsToolExecutor
             }
 
             var (screen, _) = await _screen.CaptureContextAsync(ReadScope.Document, ct).ConfigureAwait(false);
+            if (!ChatRouting.IsTrustedDestination(request.Site, screen.Url) || SensitiveDetector.Evaluate(screen, _settings?.Settings.BankDomains ?? []).Sensitive)
+            {
+                return (null, ChatFailure.NoAnswer);
+            }
             bool writing = UiFacts.Flatten(screen.Root).Any(n => n.Role == "button" && n.Name is { } name
                 && (name.Contains("stop", StringComparison.OrdinalIgnoreCase) || name.Contains("إيقاف", StringComparison.Ordinal)));
             string? answer = ChatAnswer.Extract(screen.VisibleText, request.Question);

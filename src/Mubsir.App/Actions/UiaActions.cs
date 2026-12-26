@@ -15,7 +15,7 @@ internal static class UiaActions
             if (runtimeId is not null)
             {
                 var current = UiaClassifier.RuntimeIdKey(element.GetRuntimeId() as int[]);
-                if (current is not null && current != runtimeId)
+                if (current != runtimeId)
                 {
                     return false;
                 }
@@ -89,35 +89,9 @@ internal static class UiaActions
             return "default_action";
         }
 
-        if (Center(element) is { } c && InputSender.Click(c.X, c.Y))
-        {
-            return "click";
-        }
-
+        // A bounding rectangle doesn't prove which control currently occupies that
+        // screen point. Never fall back to injecting a coordinate click.
         return null;
-    }
-
-    public static (int X, int Y)? Center(IUIAutomationElement element)
-    {
-        try
-        {
-            if (element.CurrentIsOffscreen != 0)
-            {
-                return null;
-            }
-
-            var r = element.CurrentBoundingRectangle;
-            if (r.right <= r.left || r.bottom <= r.top)
-            {
-                return null;
-            }
-
-            return ((r.left + r.right) / 2, (r.top + r.bottom) / 2);
-        }
-        catch (COMException)
-        {
-            return null;
-        }
     }
 
     public static string? SetValue(IUIAutomationElement element, string text)

@@ -1,4 +1,4 @@
-using System.Text;
+using Mubsir.Core.Policy;
 
 namespace Mubsir.App.Actions;
 
@@ -11,61 +11,6 @@ internal static class KeyChordParser
     public const ushort VkMenu = 0x12;
     public const ushort VkLWin = 0x5B;
     public const ushort VkReturn = 0x0D;
-
-    private static readonly string[] ModifierOrder = ["ctrl", "shift", "alt", "win"];
-
-    private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)
-    {
-        ["control"] = "ctrl",
-        ["ctl"] = "ctrl",
-        ["lctrl"] = "ctrl",
-        ["rctrl"] = "ctrl",
-        ["lshift"] = "shift",
-        ["rshift"] = "shift",
-        ["option"] = "alt",
-        ["lalt"] = "alt",
-        ["ralt"] = "alt",
-        ["altgr"] = "alt",
-        ["windows"] = "win",
-        ["meta"] = "win",
-        ["super"] = "win",
-        ["cmd"] = "win",
-        ["command"] = "win",
-        ["lwin"] = "win",
-        ["rwin"] = "win",
-        ["winkey"] = "win",
-        ["start"] = "win",
-        ["return"] = "enter",
-        ["numpadenter"] = "enter",
-        ["ret"] = "enter",
-        ["esc"] = "escape",
-        ["del"] = "delete",
-        ["ins"] = "insert",
-        ["bksp"] = "backspace",
-        ["pgdn"] = "pagedown",
-        ["pgdown"] = "pagedown",
-        ["page_down"] = "pagedown",
-        ["pgup"] = "pageup",
-        ["page_up"] = "pageup",
-        ["arrowleft"] = "left",
-        ["leftarrow"] = "left",
-        ["arrowright"] = "right",
-        ["rightarrow"] = "right",
-        ["arrowup"] = "up",
-        ["uparrow"] = "up",
-        ["arrowdown"] = "down",
-        ["downarrow"] = "down",
-        ["spacebar"] = "space",
-        ["volume_up"] = "volumeup",
-        ["volume_down"] = "volumedown",
-        ["mute"] = "volumemute",
-        ["volume_mute"] = "volumemute",
-        ["playpause"] = "mediaplaypause",
-        ["play_pause"] = "mediaplaypause",
-        ["nexttrack"] = "medianext",
-        ["prevtrack"] = "mediaprev",
-        ["mediaprevious"] = "mediaprev",
-    };
 
     private static readonly Dictionary<string, ushort> Modifiers = new(StringComparer.Ordinal)
     {
@@ -127,78 +72,15 @@ internal static class KeyChordParser
 
     public static bool IsExtended(ushort vk) => ExtendedKeys.Contains(vk);
 
-    public static List<string> Normalize(string? keys)
-    {
-        var result = new List<string>();
-        if (string.IsNullOrWhiteSpace(keys))
-        {
-            return result;
-        }
+    // Policy and native input must interpret aliases, delimiters and modifier order identically.
+    public static List<string> Normalize(string? keys) => KeyChords.Parse(keys);
 
-        var s = keys.Trim().ToLowerInvariant()
-            .Replace("page down", "pagedown").Replace("page up", "pageup")
-            .Replace("left arrow", "left").Replace("right arrow", "right")
-            .Replace("up arrow", "up").Replace("down arrow", "down");
-
-        var sb = new StringBuilder(s.Length);
-        for (int i = 0; i < s.Length; i++)
-        {
-            if (char.IsWhiteSpace(s[i]) && (NextNonSpace(s, i) == '+' || PrevNonSpace(sb) == '+'))
-            {
-                continue;
-            }
-
-            sb.Append(s[i]);
-        }
-
-        foreach (var part in sb.ToString().Split([' ', ';', '\t', '\n'], StringSplitOptions.RemoveEmptyEntries))
-        {
-            var chord = NormalizeChord(part);
-            if (chord.Length > 0)
-            {
-                result.Add(chord);
-            }
-        }
-
-        return result;
-    }
-
-    public static string NormalizeChord(string chord)
-    {
-        var c = chord.Trim().ToLowerInvariant();
-        if (c.Length == 0)
-        {
-            return "";
-        }
-
-        bool plusKey = c == "+" || c.EndsWith("++", StringComparison.Ordinal);
-        var mods = new HashSet<string>(StringComparer.Ordinal);
-        var keys = new List<string>();
-        foreach (var raw in c.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            var p = Aliases.TryGetValue(raw, out var a) ? a : raw;
-            if (Modifiers.ContainsKey(p))
-            {
-                mods.Add(p);
-            }
-            else
-            {
-                keys.Add(p);
-            }
-        }
-
-        if (plusKey)
-        {
-            keys.Add("plus");
-        }
-
-        return string.Join('+', ModifierOrder.Where(mods.Contains).Concat(keys));
-    }
+    public static string NormalizeChord(string chord) => KeyChords.Normalize(chord);
 
     public static KeyStroke? Parse(string chord)
     {
         var normalized = NormalizeChord(chord);
-        if (normalized.Length == 0)
+        if (!KeyChords.IsValidChord(normalized))
         {
             return null;
         }
@@ -288,31 +170,5 @@ internal static class KeyChordParser
         }
 
         return null;
-    }
-
-    private static char NextNonSpace(string s, int i)
-    {
-        for (int k = i + 1; k < s.Length; k++)
-        {
-            if (!char.IsWhiteSpace(s[k]))
-            {
-                return s[k];
-            }
-        }
-
-        return '\0';
-    }
-
-    private static char PrevNonSpace(StringBuilder sb)
-    {
-        for (int k = sb.Length - 1; k >= 0; k--)
-        {
-            if (!char.IsWhiteSpace(sb[k]))
-            {
-                return sb[k];
-            }
-        }
-
-        return '\0';
     }
 }

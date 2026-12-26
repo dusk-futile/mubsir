@@ -165,7 +165,7 @@ internal sealed class TaskRunner
         var settings = _app.Settings.Settings;
         if (settings.SaveSessions && !settings.PrivateMode && text is not null)
         {
-            _app.Sessions?.Add(who, text, settings.EncryptSessions);
+            _app.Sessions?.Add(who, _app.Secrets.RedactForCloud(text), settings.EncryptSessions);
         }
     }
 
@@ -179,9 +179,19 @@ internal sealed class TaskRunner
         MubsirSettingsSnapshot s = Snapshot();
 
         (ScreenContext Screen, BuiltContext Built)? captured = await AwaitContextAsync(context, ct).ConfigureAwait(false);
+        // The voice request may take several seconds to transcribe. Recheck current window before
+        // sending any context; a previously safe browser tab might now be a sensitive page.
+        bool uncertain = false;
+        if (_app.Screen is { } reader)
+        {
+            var before = reader.GetForeground();
+            captured = await reader.CaptureContextAsync(ReadScope.Window, ct).ConfigureAwait(false);
+            uncertain = before.Hwnd == 0 || before.IsElevated || reader.GetForeground().Hwnd != before.Hwnd
+                || (before.IsBrowser && (captured?.Screen.Domain is null || captured?.Screen.Root is null));
+        }
         TaskContext task = TaskContexts.Create(text, lang, _app.Settings.Settings);
         ScreenContext? screen = captured?.Screen;
-        if (screen is not null && SensitiveDetector.Evaluate(screen, task.BankDomains).Sensitive)
+        if (uncertain || (screen is not null && (screen.IsElevated || SensitiveDetector.Evaluate(screen, task.BankDomains).Sensitive)))
         {
             task.SensitiveMode = true;
         }

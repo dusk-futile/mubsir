@@ -19,12 +19,28 @@ __pycache__/
 *.flac
 *.webm
 
+# Credentials, local user data and signing keys
 *.secrets.json
 secrets/
+secrets.dat*
+profile.dat*
+memory.dat*
+settings.json
 .env
+.env.*
+!.env.example
+!.env.sample
 *.pfx
+*.p12
 *.key
+*.pem
 minisign.key
+logs/
+*.log
+*.chat
+undo.jsonl
+book-text/
+voice-cache/
 
 dist/
 overlay-shots/

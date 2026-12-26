@@ -28,8 +28,6 @@ internal sealed class ExecutorState
     public bool FocusTarget { get; set; }
 
     public bool EndsTurn { get; set; }
-
-    public (int X, int Y)? ClickSpot { get; set; }
 }
 
 internal sealed partial class WindowsToolExecutor : IToolExecutor
@@ -133,13 +131,6 @@ internal sealed partial class WindowsToolExecutor : IToolExecutor
         }
 
         MarkSensitive(task, screen);
-
-        if (tool == ToolNames.ClickOn && _policy.AllowScreenshot(task, screen))
-        {
-            var (seen, spot) = await LocateAsync(ToolArgs.Str(args, "target"), fg.Hwnd, task.Lang, ct).ConfigureAwait(false);
-            target = seen;
-            state.ClickSpot = spot;
-        }
 
         string? keyChord = null;
         if (tool == ToolNames.PressKeys)
@@ -320,7 +311,7 @@ internal sealed partial class WindowsToolExecutor : IToolExecutor
         ToolNames.CancelReminder => Task.FromResult(CancelReminder(a)),
         ToolNames.DescribePhoto => DescribePhotoAsync(a, s, ct),
         ToolNames.ReadNotifications => ReadNotificationsAsync(ct),
-        ToolNames.ClickOn => ClickOnAsync(a, s, ct),
+        ToolNames.ClickOn => Task.FromResult(Error("unverified coordinate clicks are disabled; use keyboard navigation or a verified accessible control")),
         ToolNames.OpenFile => OpenFileAsync(a, ct),
         ToolNames.CreateFolder => Task.Run(() => CreateFolder(a), ct),
         ToolNames.ReadClipboard => StaRunnerClipboard(ct),

@@ -46,7 +46,7 @@ skipped. Everyday use costs almost nothing. The only visual is a very smooth not
 - [x] Two sentences prepared ahead instead of one
 - [x] Even loudness for Ryan and the Windows voice, piece by piece
 - [ ] Even loudness for Fish (its audio is MP3, so it needs decoding first)
-- [ ] Listening test on a real PC with the owner's grandfather: gaps, switching, speed
+- [ ] Listening test with consenting Arabic-speaking blind and low-vision participants on real hardware: gaps, switching, speed
 
 ### Cheaper per task
 - [x] Keep only the latest screen snapshot in the conversation; older ones become one line (2026-11-14)
@@ -103,7 +103,7 @@ model. Code written without those three numbers would be an always-open micropho
 - [ ] A phrase that runs across two pages, and phrase search inside scanned books
 
 ### Release
-- [ ] Run `docs/WINDOWS-TEST.md` on the owner's PC
+- [ ] Run `docs/WINDOWS-TEST.md` in an authorized Windows test environment
 - [ ] Signed zip and the Store package (`docs/STORE.md`)
 
 ## How it works, and why

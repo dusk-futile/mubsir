@@ -78,9 +78,9 @@ public sealed class LanguageSwitchingTests
     [Fact]
     public void Links_and_emails_stay_in_english_inside_arabic()
     {
-        var runs = Runs("ابعت على omar.k@gmail.com بسرعة");
+        var runs = Runs("ابعت على reader@example.com بسرعة");
 
-        Assert.Contains(runs, r => r.Lang == Lang.English && r.Text.Contains("gmail.com", StringComparison.Ordinal));
+        Assert.Contains(runs, r => r.Lang == Lang.English && r.Text.Contains("example.com", StringComparison.Ordinal));
         Assert.Equal(Lang.Arabic, runs[0].Lang);
         Assert.Equal(Lang.Arabic, runs[^1].Lang);
     }

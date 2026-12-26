@@ -26,7 +26,7 @@ Branch `feat/personal-reading-memory`, on top of the cleanup and the live-notch 
 
 # Earlier, 2026-11-08 (live notch and provider choice)
 
-- **Follow-up:** finished steps are said in the past tense (`Core/Agent/StepWords.cs`: "Opening Settings" → "Opened Settings", "أفتح" → "فتحت"; names in quotes untouched; otherwise "Done"/"تم"), and the notch line is reworded the same way. Thinking is now the م signature (owner's pick, #10 of ten ChatGPT ideas shown in a gallery): written right to left, amber into coral (the owner wants these identity colours kept), with a blurred warm glow copy of the stroke, 12 pooled amber/cream/coral sparks, a radial-gradient halo on the tip, a breathing outline and shimmer text (`ThinkingPane`). Measured on a 6-core PC: 30–48 % of one core while thinking, about the same as the checklist. Setup shows the recommended free setup and an expander with brain models (Gemini 3.5 Flash-Lite / Flash via `GeminiBrainModel`, Claude Haiku 5.5), hearing and Arabic voice.
+- **Follow-up:** finished steps are said in the past tense (`Core/Agent/StepWords.cs`: "Opening Settings" → "Opened Settings", "أفتح" → "فتحت"; names in quotes untouched; otherwise "Done"/"تم"), and the notch line is reworded the same way. Thinking is now the م signature (selected from ten ChatGPT-assisted concept proposals): written right to left, amber into coral (preserving the project’s identity colours), with a blurred warm glow copy of the stroke, 12 pooled amber/cream/coral sparks, a radial-gradient halo on the tip, a breathing outline and shimmer text (`ThinkingPane`). Measured on a 6-core PC: 30–48 % of one core while thinking, about the same as the checklist. Setup shows the recommended free setup and an expander with brain models (Gemini 3.5 Flash-Lite / Flash via `GeminiBrainModel`, Claude Haiku 5.5), hearing and Arabic voice.
 
 - **"Done" out loud:** `AgentLoop` calls `INarrator.StepFinished(ok)` after a narrated step runs; `Narrator` says "تم"/"Done." or plays the error sound, and the notch ticks or crosses out that line (`CompanionBridge.StepFinished`). Lines still running when the task ends are ticked. Tests: `StepDoneTests`.
 - **Payment screens removed** (Confirm and Paid states, `ConfirmPane`, the demo's payment scene). Only the demo used them. The policy still keeps the AI off bank pages.
@@ -37,7 +37,7 @@ Branch `feat/personal-reading-memory`, on top of the cleanup and the live-notch 
 
 # Earlier, 2026-11-08 (finishing pass)
 
-- **Ponytail-style audit:** `.editorconfig` makes unused code a warning, and `Directory.Build.props` now treats warnings as errors (package advisories stay warnings). Fixed what it found: the setup window's cost box was never shown and its numbers were from the old Fish-for-everything setup, so it's replaced by one line on the Claude key row ("about $2 a month at 60 requests a day", from `CostGuide`); unused parameters in Fish and the host.
+- **Code-maintenance audit:** `.editorconfig` makes unused code a warning, and `Directory.Build.props` now treats warnings as errors (package advisories stay warnings). Fixed what it found: the setup window's cost box was never shown and its numbers were from the old Fish-for-everything setup, so it's replaced by one line on the Claude key row ("about $2 a month at 60 requests a day", from `CostGuide`); unused parameters in Fish and the host.
 - **Pointer removed:** only the demo used it since teaching was removed. `PointerWindow`, the Pointing notch state, its springs and pane are gone.
 - **Every tool connects:** all 43 tools in `ToolNames` have a catalog entry and an executor case.
 - **Packaging:** `scripts/package.ps1` builds the release zip (works in Windows PowerShell 5.1 and pwsh 7, forward-slash zip paths) with `docs/START-HERE.txt`; `release.yml` calls it. Built and unzipped on Windows 11: `--book-check` all passed, notch demo 156–194 fps.
@@ -70,23 +70,23 @@ Branch `feat/personal-reading-memory`, on top of the cleanup and the live-notch 
 # Earlier, 2026-11-05 (seventh part)
 
 - **Teaching removed:** Mubsir only does what's said. The overlay's pointer code stays for the demo, and nothing else uses it.
-- **Asking his AI chat is new and has never run on Windows or against the real sites:** `Core/Chat/ChatRouting.cs` picks plain questions, and `WindowsToolExecutor.Chat.cs` types them into ChatGPT or Gemini and reads the reply. Reading the answer off a real page is the main risk.
+- **Asking the user’s AI chat is new and has never run on Windows or against the real sites:** `Core/Chat/ChatRouting.cs` picks plain questions, and `WindowsToolExecutor.Chat.cs` types them into ChatGPT or Gemini and reads the reply. Reading the answer off a real page is the main risk.
 - **"Run tests":** `scripts/run-tests.ps1`, explained in `AGENTS.md` and `docs/WINDOWS-TEST.md`. It has never run on a real PC.
 
 # Earlier, 2026-11-05 (sixth part)
 
-- **Start here on Windows:** `docs/WINDOWS-TEST.md` has numbered tests and the prompt to paste. The latest finished CI run passed, including Ryan on Windows.
-- **Open questions for the owner:** free Gemini or a paid Claude brain, a paid Gemini key for privacy, and Fish's end date for its free model.
+- **Start here on Windows:** `docs/WINDOWS-TEST.md` contains the numbered test checklist. The latest finished CI run passed, including Ryan on Windows.
+- **Open product questions:** free Gemini or a paid Claude brain, a paid Gemini key for privacy, and Fish's end date for its free model.
 
-- **The owner has no keys yet and wants it free.** `Brain/GeminiBrain.cs` (with `Core/Agent/GeminiWire.cs`) is a new free brain, and `BrainRouter` uses Claude only if its key exists. A Gemini key alone is enough to start. `FishVoice` tries `s2.1-pro-free` first, then the paid model. Its pages give two end dates, the later being 2026-11-30.
-- **Hearing:** the owner asked about Handy, a dictation app built on Whisper. Free Whisper got 39% to 72% of Arabic words wrong against 7% for Gemini (`docs/RESULTS.md`), so Whisper is not built in. Gemini stays for hearing until real speech says otherwise.
+- **Free-tier support:** `Brain/GeminiBrain.cs` (with `Core/Agent/GeminiWire.cs`) is a new free brain, and `BrainRouter` uses Claude only if its key exists. A Gemini key alone is enough to start. `FishVoice` tries `s2.1-pro-free` first, then the paid model. Its pages give two end dates, the later being 2026-11-30.
+- **Hearing:** Handy, a dictation app built on Whisper, was evaluated. Free Whisper got 39% to 72% of Arabic words wrong against 7% for Gemini (`docs/RESULTS.md`), so Whisper is not built in. Gemini stays for hearing until real speech says otherwise.
 - **Gemini tested for real from the Mac** (numbers in `docs/RESULTS.md`): the format works, but Flash-Lite often claimed an action without calling a tool, so `GeminiBrain` now forces a tool for action requests and holds their text back. The free Fish model is still untested: no account. `GeminiBrain` itself has not run. Tests B12, B13, D13 and D17 cover the rest.
-- **Privacy:** Google and Fish may use free requests to improve their products. The setup and consent text say so. The owner should decide on paid keys before daily use by their grandfather.
+- **Privacy:** Google and Fish may use free requests to improve their products. The setup and consent text say so. Users should review provider privacy policies and consider paid service options before use with sensitive data.
 - The free use isn't counted in "صرفت كام". Gemini hearing still is, at paid rates, so that command can read slightly high.
 
 # Earlier, 2026-11-05 (fifth part)
 
-- **Only blind and low-vision users now.** The owner is building this for their grandfather and will add their own keys. Sighted, beginner, hands-free, learner and child options are gone from `UserKind`, the first conversation and the prompt. The notch, Hudhud and the rest of the UI are unchanged. Anyone can still ask to be taught.
+- **Only blind and low-vision users now.** Sighted, beginner, hands-free, learner and child options are gone from `UserKind`, the first conversation and the prompt. The notch, Hudhud and the rest of the UI are unchanged. Anyone can still ask to be taught.
 - CI failed because restoring the whole solution changed Core's and Overlay's lock files. Only App's lock file should hold the Windows packages.
 
 # Earlier, 2026-11-05 (fourth part)
@@ -95,11 +95,11 @@ Branch `feat/personal-reading-memory`, on top of the cleanup and the live-notch 
 - **Licences:** the Ryan model's data is CC BY-NC-SA 4.0, so it can't be used if Mubsir ever becomes commercial. Norman (public domain data) is the swap. espeak-ng is GPL-3.0, so the release that includes it is effectively GPL-3.0. The source is public. Have someone qualified confirm before the Store.
 - `--book-check` now downloads Ryan and makes a sentence, so CI proves the engine runs on Windows. Playback by ear isn't proved.
 - **Docs:** `docs/PRODUCT.md` describes the app. `docs/WINDOWS-TEST.md` is the full test.
-- **Next:** the owner gives a Windows session full access, and it runs `docs/WINDOWS-TEST.md`. Errors and troubleshooting matter most to them.
+- **Next:** run the authorized Windows test checklist in `docs/WINDOWS-TEST.md`. Prioritize accessible error reporting and troubleshooting.
 
 # Latest session, 2026-11-05 (third part)
 
-- **The owner wants it to work the PC like a person, with blind users first.** New tools in `Core/Brain` and `Actions/WindowsToolExecutor.Hands.cs`: `click_on` (looks at the window, its label goes through the same policy as a button), `open_file` (installers need a key press, scripts and unknown types are refused), `create_folder`, `read_clipboard`, `wait`, `choose_voice`. Dragging isn't built.
+- **Desktop automation, with blind users first.** New tools in `Core/Brain` and `Actions/WindowsToolExecutor.Hands.cs`: `click_on` (looks at the window, its label goes through the same policy as a button), `open_file` (installers need a key press, scripts and unknown types are refused), `create_folder`, `read_clipboard`, `wait`, `choose_voice`. Dragging isn't built.
 - **Built:** numbered Google results (`Core/Web/SearchResults.cs`), book descriptions after consent (`Core/Library/BookDescriber.cs`, run by `LibraryScanner`), phonetic names (`Core/Text/IpaReader.cs`), Arabic books in Fish by default with their audio saved, one voice per language (`Core/Speech/VoiceCatalog.cs`), more page pictures a day (25 per book).
 - **Fixed after the Windows check:** the lost letter (`OcrRepair` now searches the whole OCR page, because OCR breaks lines elsewhere; a neighbouring word must match). The check skips that sentence when CI failed to install Arabic OCR. A spoken warning covers Arabic OCR missing on a real PC. Read-ahead: `FishVoice.GetReady` fetches the next sentence once the current one starts. `choose_voice` number 0 is the free voice for books.
 - **Next:** `docs/WINDOWS-TEST.md`, including new rows 16 to 22. None of this has run on Windows.
@@ -108,6 +108,13 @@ Branch `feat/personal-reading-memory`, on top of the cleanup and the live-notch 
 
 - **Product changed:** a free assistive agent for everyone, on the user's own keys. The relay (`cloud/proxy`) is gone. `AGENTS.md` has the decisions.
 - **Built, compiled, 240 Core tests pass on the Mac, never used on a real PC:** setup window (`Mubsir.Overlay/SetupWindow.cs`, `Host/SetupCoordinator.cs`), first conversation (`Core/Onboarding`), Fish voice with fallback (`Speech/FishVoice.cs`), Fish hearing with fallback (`Brain/FishEars.cs`), teaching mode enforced by the policy (`Core/Brain/TeachMode.cs`, tool `point_at`), saved chats (`Core/Sessions`), notch connected to the real app (`Host/CompanionBridge.cs`), Store package (`packaging/`, `scripts/pack-msix.ps1`, `docs/STORE.md`), `docs/PRIVACY.md`.
-- **Antigravity audit (5 Gemini 3.8 Flash jobs):** confirmed findings fixed: Ctrl didn't stop tasks, "إيه" counted as yes, deletes and payments now need a real key press, file moves after reading a folder need a yes, a hung UIA could end screen reading for good, a stopped book could restart, huge files could crash it, "continue" opened old books, hook reinstall on wake. Wrong finding rejected: it said Haiku 5.5 doesn't exist.
-- **Next:** run `docs/WINDOWS-TEST.md` on the owner's PC. Fish hearing in Arabic is the biggest unknown. The owner likes the notch and listening wave as they are: don't change the visuals unless asked. Blind users are the main audience.
+- **AI-assisted audit (Antigravity, five Gemini 3.8 Flash jobs):** confirmed findings fixed: Ctrl didn't stop tasks, "إيه" counted as yes, deletes and payments now need a real key press, file moves after reading a folder need a yes, a hung UIA could end screen reading for good, a stopped book could restart, huge files could crash it, "continue" opened old books, hook reinstall on wake. Wrong finding rejected: it said Haiku 5.5 doesn't exist.
+- **Next:** run `docs/WINDOWS-TEST.md` in an authorized Windows test environment. Fish hearing in Arabic is the biggest unknown. Preserve the existing notch and listening-wave design. Blind users are the main audience.
 
+
+## Security hardening (current working revision)
+
+- Unverified coordinate clicks, including the previous AI-guided `click_on` route, are disabled. Use accessibility controls or manual handoff.
+- One normalized keyboard chord per agent call, physical-key consent for clipboard reads, and shared cloud text/image privacy guard. Cloud images are opt-in plus per-image approval, with local OCR screening.
+- New chat configurations default to encryption; no historical plaintext is rewritten. Signed ZIP provenance is configured for future release builds; Windows publisher signing requires a certificate.
+- Native Windows end-to-end validation is still required; do not claim a security guarantee from unit tests.

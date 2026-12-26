@@ -752,6 +752,8 @@ public sealed class SetupWindow : Window
         Option("SaveSessions", T("احفظ المحادثات في فولدر على جهازي", "Save chats in a folder on this PC"));
         Option("EncryptSessions", T("شفّر المحادثات المحفوظة (مش هتتفتح في Notepad، ومبصر يقدر يقرأها ويصدّرها)", "Encrypt saved chats (they won't open in Notepad; Mubsir can still read and export them)"));
 
+        Option("AllowCloudImages", T("السماح بإرسال الصور للتحليل بعد موافقة منفصلة لكل صورة (قد تحتوي على معلومات خاصة)", "Allow cloud image analysis with separate approval per image (images may contain private information)"));
+
         // Chats and Export
         var chatsPanel = new WrapPanel { Margin = new Thickness(0, 8, 0, 4) };
         chatsPanel.Children.Add(SmallButton(T("افتح فولدر المحادثات", "Open the chats folder"), _driver.OpenChats));

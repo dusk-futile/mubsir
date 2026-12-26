@@ -74,6 +74,9 @@ public static class ConfirmationBuilder
         string q(string s) => "«" + s + "»";
         switch (f.Kind)
         {
+            case ConfirmKind.Clipboard:
+                return "سأقرأ نص الحافظة وأرسله إلى خدمة الذكاء الاصطناعي. لا تؤكد إن كانت الحافظة تحتوي على معلومات سرية.";
+
             case ConfirmKind.Send:
                 if (f.Tool == "open_url")
                 {
@@ -175,6 +178,9 @@ public static class ConfirmationBuilder
         string q(string s) => "\"" + s + "\"";
         switch (f.Kind)
         {
+            case ConfirmKind.Clipboard:
+                return "I will read the clipboard and send its text to the AI service. Do not confirm if it contains confidential information.";
+
             case ConfirmKind.Send:
                 if (f.Tool == "open_url")
                 {

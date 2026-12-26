@@ -28,7 +28,7 @@ public interface IConfirmer
     Task<ConfirmOutcome> ConfirmAsync(string prompt, CancellationToken ct);
 
     /// <summary>For what can't be taken back: only a real key press counts, so sound from the speakers can't agree.</summary>
-    Task<ConfirmOutcome> ConfirmByKeyAsync(string prompt, CancellationToken ct) => ConfirmAsync(prompt, ct);
+    Task<ConfirmOutcome> ConfirmByKeyAsync(string prompt, CancellationToken ct) => Task.FromResult(ConfirmOutcome.Rejected);
 }
 
 public enum NarrationKind

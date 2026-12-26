@@ -8,7 +8,7 @@ namespace Mubsir.Core.Tests.Agent;
 
 public class HandOffTests
 {
-    private sealed class Session : IBrainSession
+    private sealed class Session(string tool = "read_document") : IBrainSession
     {
         public List<BrainInput> Inputs { get; } = [];
 
@@ -18,7 +18,7 @@ public class HandOffTests
             await Task.Yield();
             if (input is UserTurn)
             {
-                yield return new ToolCallRequested(new ToolCall("call-1", "read_document", JsonDocument.Parse("{}").RootElement));
+                yield return new ToolCallRequested(new ToolCall("call-1", tool, JsonDocument.Parse("{}").RootElement));
             }
             else
             {
@@ -96,6 +96,38 @@ public class HandOffTests
         var options = new BrainSessionOptions(BrainMode.Agent, "prompt", "", [], false, Lang.English);
         var request = new AgentRequest("read my book", null, null, new TaskContext(), options);
         return (await loop.RunAsync(request, new AgentControl(), CancellationToken.None), session, narrator);
+    }
+
+    private sealed class KeyOnlyConfirmer : IConfirmer
+    {
+        public int VoiceCalls { get; private set; }
+        public int KeyCalls { get; private set; }
+
+        public Task<ConfirmOutcome> ConfirmAsync(string prompt, CancellationToken ct)
+        {
+            VoiceCalls++;
+            return Task.FromResult(ConfirmOutcome.Accepted);
+        }
+
+        public Task<ConfirmOutcome> ConfirmByKeyAsync(string prompt, CancellationToken ct)
+        {
+            KeyCalls++;
+            return Task.FromResult(ConfirmOutcome.Rejected);
+        }
+    }
+
+    [Fact]
+    public async Task Clipboard_rejection_does_not_fall_back_to_voice_consent()
+    {
+        var session = new Session("read_clipboard");
+        var confirmer = new KeyOnlyConfirmer();
+        var loop = new AgentLoop(new Brain(session), new Executor(new ToolResult("call-1", "clipboard payload")), new PolicyEngine(), confirmer, new Narrator(), new Usage(), new Clock());
+        var options = new BrainSessionOptions(BrainMode.Agent, "prompt", "", [], false, Lang.English);
+        var request = new AgentRequest("read clipboard", null, null, new TaskContext(), options);
+        await loop.RunAsync(request, new AgentControl(), CancellationToken.None);
+        Assert.Equal(1, confirmer.KeyCalls);
+        Assert.Equal(0, confirmer.VoiceCalls);
+        Assert.DoesNotContain("clipboard payload", session.Inputs.OfType<ToolResults>().SelectMany(r => r.Results).Select(result => result.Content));
     }
 
     [Fact]

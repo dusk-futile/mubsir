@@ -28,6 +28,9 @@ public sealed record MubsirSettings
 
     public bool PrivateMode { get; set; }
 
+    /// <summary>Allow cloud image analysis only with separate, physical-key approval for each image. Off by default.</summary>
+    public bool AllowCloudImages { get; set; }
+
     /// <summary>Say the last book and page at start-up. Turn off on a shared PC.</summary>
     public bool GreetWithLastBook { get; set; } = true;
 
@@ -101,7 +104,7 @@ public sealed record MubsirSettings
 
     /// <summary>Save chats encrypted, so only this Windows account can read them. They no longer open in Notepad;
     /// Mubsir can still look through them and export a day as a Word file.</summary>
-    public bool EncryptSessions { get; set; }
+    public bool EncryptSessions { get; set; } = true;
 
     /// <summary>Where chats go. Empty means Documents\\Mubsir\\Chats.</summary>
     public string? SessionsFolder { get; set; }

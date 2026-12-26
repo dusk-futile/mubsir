@@ -40,7 +40,7 @@ public sealed class SymbolReadingTests
     }
 
     [Theory]
-    [InlineData("email me at omar.k@gmail.com", "omar.k at gmail.com")]
+    [InlineData("email me at reader@example.com", "reader at example.com")]
     [InlineData("follow @mubsir", "at mubsir")]
     [InlineData("#accessibility", "hashtag accessibility")]
     [InlineData("issue #42", "number 42")]

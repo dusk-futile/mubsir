@@ -67,7 +67,12 @@ public static class ChatRouting
 
     public static string Url(ChatSite site) => site == ChatSite.Gemini ? "https://gemini.google.com/app" : "https://chatgpt.com/";
 
-    public static string Domain(ChatSite site) => site == ChatSite.Gemini ? "gemini.google" : "chatgpt.com";
+    public static string Domain(ChatSite site) => site == ChatSite.Gemini ? "gemini.google.com" : "chatgpt.com";
+
+    public static bool IsTrustedDestination(ChatSite site, string? url) =>
+        site != ChatSite.None && Uri.TryCreate(url, UriKind.Absolute, out Uri? address)
+        && address.Scheme == "https" && address.IsDefaultPort && string.IsNullOrEmpty(address.UserInfo)
+        && string.Equals(address.IdnHost, Domain(site), StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>Finds the answer in the text of the chat page.</summary>

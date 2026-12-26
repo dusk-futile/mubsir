@@ -124,6 +124,34 @@ internal sealed class UtteranceFlow
 
         bool answering = _confirmer.IsPending || _prompter.IsPending;
         Task<(ScreenContext Screen, BuiltContext Built)?>? context = answering ? null : StartContextCapture();
+        if (_app.Screen is { } reader)
+        {
+            var foreground = reader.GetForeground();
+            var check = context ?? StartContextCapture();
+            (ScreenContext Screen, BuiltContext Built)? current = null;
+            if (check is not null)
+            {
+                try
+                {
+                    current = await check.WaitAsync(CaptureTimeout, _appStopping).ConfigureAwait(false);
+                }
+                catch (TimeoutException)
+                {
+                }
+            }
+            if (foreground.IsElevated || reader.GetForeground().Hwnd != foreground.Hwnd
+                || (foreground.IsBrowser && (current?.Screen.Domain is null || current?.Screen.Root is null))
+                || (current is { } captured && SensitiveDetector.Evaluate(captured.Screen, _app.Settings.Settings.BankDomains ?? []).Sensitive))
+            {
+                _app.SayNow(StringKey.BankModeOn);
+                return;
+            }
+        }
+
+        if (_app.Settings.Settings.PrivateMode || !_consent.Given)
+        {
+            return;
+        }
         EarsHints hints = await BuildHintsAsync(context).ConfigureAwait(false);
 
         EarsResult result;
@@ -216,7 +244,8 @@ internal sealed class UtteranceFlow
     {
         var settings = _app.Settings.Settings;
         if (_app.Executor is not WindowsToolExecutor hands || settings.PrivateMode || ChatRouting.Pick(text, settings.ChatSite) is not { } request
-            || Redactor.Redact(request.Question) != request.Question)
+            || !_consent.Given || Redactor.Redact(request.Question) != request.Question
+            || _app.Secrets.RedactForCloud(request.Question) != request.Question)
         {
             return false;
         }
@@ -296,8 +325,8 @@ internal sealed class UtteranceFlow
         return new EarsHints(
             profile.PreferredLanguage,
             profile.Dialect,
-            Trim(appName),
-            Trim(focusName),
+            Trim(appName is null ? null : _app.Secrets.RedactForCloud(appName)),
+            Trim(focusName is null ? null : _app.Secrets.RedactForCloud(focusName)),
             CommandGrammar.KnownLocalCommandNames);
     }
 

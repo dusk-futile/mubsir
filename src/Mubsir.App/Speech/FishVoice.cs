@@ -6,6 +6,7 @@ using Mubsir.Core.Common;
 using Mubsir.Core.Config;
 using Mubsir.Core.Cost;
 using Mubsir.Core.Logging;
+using Mubsir.Core.Policy;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 
@@ -87,7 +88,7 @@ internal sealed class FishVoice(
     {
         MubsirSettings s = settings.Settings;
         bool bookOff = isBook && !s.ReadArabicBooksWithFish;
-        if (lang != Lang.Arabic || !s.UseFishVoice || s.PrivateMode || bookOff || DateTime.UtcNow < _restUntil)
+        if (lang != Lang.Arabic || !s.UseFishVoice || s.PrivateMode || s.MubsirPaused || !settings.Profile.CloudConsentGiven || bookOff || DateTime.UtcNow < _restUntil)
         {
             return false;
         }
@@ -100,7 +101,7 @@ internal sealed class FishVoice(
     public async Task<bool> SpeakAsync(string text, Lang lang, int rate, Action started, bool isBook)
     {
         string? key = secrets.Get(SecretNames.Fish);
-        if (key is null || string.IsNullOrWhiteSpace(text) || text.Length > MaxChars)
+        if (key is null || string.IsNullOrWhiteSpace(text) || text.Length > MaxChars || !CanSpeak(isBook, lang) || !SafeToSpeak(text))
         {
             return false;
         }
@@ -159,7 +160,7 @@ internal sealed class FishVoice(
     public void GetReady(string text, Lang lang, int rate, bool isBook)
     {
         string? key = secrets.Get(SecretNames.Fish);
-        if (key is null || string.IsNullOrWhiteSpace(text) || text.Length > MaxChars || !CanSpeak(isBook, lang))
+        if (key is null || string.IsNullOrWhiteSpace(text) || text.Length > MaxChars || !CanSpeak(isBook, lang) || !SafeToSpeak(text))
         {
             return;
         }
@@ -221,6 +222,11 @@ internal sealed class FishVoice(
 
     private async Task<byte[]?> FetchAsync(string key, string text, int rate, string voice, double speed, FishVoiceCache store, bool canCache, CancellationToken stopped)
     {
+        if (settings.Settings.PrivateMode || settings.Settings.MubsirPaused || !settings.Profile.CloudConsentGiven || !SafeToSpeak(text))
+        {
+            return null;
+        }
+
         using var firstAudio = CancellationTokenSource.CreateLinkedTokenSource(stopped);
         firstAudio.CancelAfter(FirstAudioTimeout);
         bool free = !Volatile.Read(ref _freeModelGone);
@@ -236,6 +242,10 @@ internal sealed class FishVoice(
             log.Fail(LogKind.Speech, "fish_free_" + (int)response.StatusCode);
             response.Dispose();
             free = false;
+            if (settings.Settings.PrivateMode || settings.Settings.MubsirPaused || !settings.Profile.CloudConsentGiven || !SafeToSpeak(text))
+            {
+                return null;
+            }
             response = await SendAsync(key, text, rate, voice, PaidModel, firstAudio.Token).ConfigureAwait(false);
         }
 
@@ -279,6 +289,8 @@ internal sealed class FishVoice(
         request.Content = new StringContent(Body(text, rate, voice), System.Text.Encoding.UTF8, "application/json");
         return await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
     }
+
+    private bool SafeToSpeak(string text) => secrets.RedactForCloud(text) == text && Redactor.Redact(text) == text;
 
     private string VoiceFor() => settings.Settings.FishVoiceIdArabic ?? VoiceCatalog.Default.Id;
 

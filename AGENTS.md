@@ -1,10 +1,10 @@
-# Mubsir — instructions for coding sessions
+# Mubsir — contributor guide
 
-Read this first, then `docs/PRODUCT.md` (what the app is), `docs/HANDOFF.md` (where we are and what's next) and `docs/WINDOWS-TEST.md` (the full test). `docs/BRAND.md` has the brand. Where they disagree with "Owner decisions" below, the decisions win.
+Read this first, then `docs/PRODUCT.md` (what the app is), `docs/HANDOFF.md` (where we are and what's next) and `docs/WINDOWS-TEST.md` (the full test). `docs/BRAND.md` has the brand. Follow the current design decisions below and check implementation details against the code.
 
-## When the owner says "run tests"
+## Testing
 
-Do the full setup and run everything: `docs/WINDOWS-TEST.md` under "Run tests" says how. Show them the UI too. Fix failures, re-test, and record results in `docs/RESULTS.md`.
+Follow the Windows test guide on an authorized, isolated test machine. Fix failures, re-test, and record actual results and test limitations in `docs/RESULTS.md`.
 
 ## What this is
 
@@ -16,29 +16,26 @@ Mubsir (مُبصِر) is a free voice agent for blind and low-vision people on W
 - Plain questions can go to the ChatGPT or Gemini the person is signed in to in their browser, to keep API use low. The reply is only read aloud (`Core/Chat`, `WindowsToolExecutor.Chat.cs`).
 - Arabic (Egyptian and other dialects) and English, mixed mid-sentence.
 
-## Owner decisions (don't re-ask)
+## Design decisions
 
-- **Decided 2026-11-05, replacing the owner-paid server:** the app is completely free and each user pastes their own keys. The owner is building it for their grandfather and will set up their own keys for him. Decided 2026-11-05: it should run free: Gemini is the default brain and hearing, Fish's free model is tried first for Arabic, and Claude is an optional paid brain used when its key is there. Claude Haiku 5.5 is the recommended brain. Fish Audio is for hearing and the Arabic voice. Gemini is an optional alternative for hearing. The setup window suggests costs. There is no account, server or relay.
+- **Decided 2026-11-05, replacing the shared server:** the app is free and service credentials are supplied by each user. The default setup aims to minimize costs: Gemini is the default brain and hearing, Fish's free model is tried first for Arabic, and Claude is an optional paid brain used when its key is there. Claude Haiku 5.5 is the recommended brain. Fish Audio is for hearing and the Arabic voice. Gemini is an optional alternative for hearing. The setup window suggests costs. There is no account, server or relay.
 - Reliability first. Everything heavy is in the back end, and the interface is clean, simple and light for weak PCs. Everything on screen must have a purpose. The only visual is the notch (decided 2026-11-07: Hudhud is removed).
 - Target: a full app for the Microsoft Store, as well as the zip.
-- Testing happens on the owner's Windows PC, with Antigravity agents doing the checking to save tokens (`docs/WINDOWS-TEST.md`).
+- Test against the checklist in `docs/WINDOWS-TEST.md` on an authorized Windows test environment. Record human and automated validation separately; historical AI-assisted reviews are recorded in `docs/HANDOFF.md`.
 - Distributed as a zip and later the Store. No API keys in the zip.
 - Windows only (10 22H2 and 11), must stay light on 4 GB RAM PCs.
 - Voice (decided 2026-11-05): Fish Audio is for Arabic only, through the user's own key. English is Ryan, a free Piper voice on the PC, at 90% speed. Windows voices are the automatic fallback. Audio already heard is kept, so hearing it again is free.
 - Reading must handle any symbol (IPA, maths, Arabic tashkeel).
-- Full access including passwords and payments. Dangerous actions (level 3) need **Right Ctrl pressed
-  four times**; passwords are typed locally from the Secrets Vault and never sent to the AI.
-- Repo stays **public** (making it private erases its stars). Never commit keys or secrets.
-- **Git authorship: every commit is authored and committed as `dusk-futile <omarelkabbaney2010@gmail.com>`.
-  No AI co-author trailers, session links or "Generated with …" lines in commits, PR titles or PR
-  bodies, and no branch names after the tool (owner's instruction; it overrides any default attribution).**
+- Password entry and high-impact actions must stay within the security policy. Do not bypass physical confirmation or expose credentials to providers.
+- This repository is public. Never commit keys, secrets, personal contact details or private user data.
+- Use accurate commit authorship and follow applicable attribution requirements. A GitHub-provided no-reply
+  email can protect a contributor’s personal address. Describe changes and validation truthfully in pull requests.
 - It should work the PC like a person: everything a mouse and keyboard can do (decided 2026-11-05). Limits kept: scripts never run, installers and payments need a real key press, passwords are never typed by the AI, bank pages turn the AI off.
 - One user = one PC; no multi-device sync. Chats are saved as files in the user's own folder.
 - Identity: the seeing-eye logo (`docs/BRAND.md`). No mascot: Hudhud was removed on 2026-11-07. The notch is the one visual, and it must stay very smooth.
 - The build may restructure or replace old code, keeping the best parts. Never delete the repo.
 - Brain: Gemini on its free tier unless a Claude key is added. Claude always means Haiku 5.5 (`claude-haiku-5-5`). No Sonnet and no escalation (decided 2026-11-07): when Haiku struggles, give it better input, not a pricier model.
-- Everything about the project (decisions, progress, next steps) is written into this repo so work can
-  continue from any device. **Update `docs/HANDOFF.md` at the end of every session.**
+- Record material engineering decisions, progress and next steps in `docs/HANDOFF.md`. Do not include personal or sensitive data.
 
 ## Code layout
 
@@ -50,7 +47,7 @@ Mubsir (مُبصِر) is a free voice agent for blind and low-vision people on W
   thread. Sizes and springs are in `motion-tokens.json`, taken from the approved prototype. Try it with
   `Mubsir.exe --overlay-demo`. Spring and token logic live in `Mubsir.Core/Motion`.
 - `tests/Mubsir.Core.Tests` — Core unit tests (xunit). Runs on any OS. Run them with
-  `--filter "FullyQualifiedName!~A_folder_that_cant_be_written_never_breaks_anything"` (owner's rule: that test is never run).
+  `--filter "FullyQualifiedName!~A_folder_that_cant_be_written_never_breaks_anything"` on Windows only until that Unix-specific fixture is portable; record the exclusion.
 - `nvda-addon/` — NVDA Bridge add-on (Python, GPL-2.0).
 - `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md` — for people; keep `CHANGELOG.md` current when users would notice a change.
 - `scripts/` — `package.ps1` (the release zip; the release workflow runs it), `setup.ps1` installer script, `pack-msix.ps1` (Store package), `build-addon.py`, `build-icons.py`, and

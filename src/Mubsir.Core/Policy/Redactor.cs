@@ -11,6 +11,7 @@ public static partial class Redactor
     public const string PhoneMarker = "[phone]";
     public const string EmailMarker = "[email]";
     public const string IdMarker = "[id]";
+    public const string CredentialMarker = "[credential]";
 
     internal const int CodeWindow = 40;
 
@@ -41,6 +42,39 @@ public static partial class Redactor
     [GeneratedRegex(@"\b(?:cvv2?|cvc2?|csc|security\s+code)\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CvvWordRegex();
 
+    // Recognize common service tokens and explicitly labelled credentials without treating every long word as a secret.
+    [GeneratedRegex(@"(?i)(?<![A-Za-z0-9_-])(?:sk-(?:ant-|proj-|svcacct-)?[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{35}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,}|xox[baprs]-[A-Za-z0-9-]{15,}|(?:AKIA|ASIA)[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})", RegexOptions.CultureInvariant)]
+    private static partial Regex ServiceCredentialRegex();
+
+    [GeneratedRegex("""(?i)\b(?:password|passphrase|api[ _-]?key|access[ _-]?token|secret[ _-]?key|client[ _-]?secret|authorization)\s*(?:is\s+|[:=]\s*)(?:bearer\s+)?(?:"[^"\r\n]+"|'[^'\r\n]+'|[^\s,;]+)|\bbearer\s+[A-Za-z0-9_./+\-=]{8,}|(?:كلمة المرور|كلمة السر|مفتاح (?:API|الواجهة))\s*[:=]\s*[^\s,;]+""", RegexOptions.CultureInvariant)]
+    private static partial Regex LabelledCredentialRegex();
+
+    [GeneratedRegex(@"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|\z)", RegexOptions.CultureInvariant)]
+    private static partial Regex PrivateKeyRegex();
+
+    /// <summary>Protect credentials and financial/verification codes while preserving ordinary contact addresses in an explicit request.</summary>
+    public static string RedactCredentials(string text, IEnumerable<string?>? knownSecrets = null)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return text ?? "";
+        }
+
+        if (knownSecrets is not null)
+        {
+            foreach (string secret in knownSecrets.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!).OrderByDescending(v => v.Length))
+            {
+                text = text.Replace(secret, CredentialMarker, StringComparison.Ordinal);
+            }
+        }
+
+        text = PrivateKeyRegex().Replace(text, CredentialMarker);
+        text = ServiceCredentialRegex().Replace(text, CredentialMarker);
+        text = LabelledCredentialRegex().Replace(text, CredentialMarker);
+        var spans = FindSpans(text).Where(s => s.Label is CardMarker or IbanMarker or CodeMarker or IdMarker).ToList();
+        return ReplaceSpans(text, spans);
+    }
+
     public static string Redact(string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -48,7 +82,12 @@ public static partial class Redactor
             return text ?? "";
         }
 
-        var spans = FindSpans(text);
+        text = RedactCredentials(text);
+        return ReplaceSpans(text, FindSpans(text));
+    }
+
+    private static string ReplaceSpans(string text, IReadOnlyList<Span> spans)
+    {
         if (spans.Count == 0)
         {
             return text;

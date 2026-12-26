@@ -16,6 +16,9 @@ public static class AgentText
             ReasonCodes.Keys => ar
                 ? "لن أضغط هذا الاختصار حفاظًا على أمانك."
                 : "I won't press that shortcut, for your safety.",
+            ReasonCodes.UnverifiedClick => ar
+                ? "لا أستطيع التحقق من الزر، لذا لن أنقر عليه. استخدم لوحة المفاتيح أو قارئ الشاشة."
+                : "I cannot verify this control, so I won't click it. Use the keyboard or your screen reader.",
             ReasonCodes.UrlScheme => ar
                 ? "لا أفتح هذا النوع من الروابط."
                 : "I don't open that kind of link.",

@@ -30,7 +30,7 @@ internal sealed partial class WindowsToolExecutor
             return Error(problem);
         }
 
-        if (s.TargetMissing || s.Element is not { } element)
+        if (s.TargetMissing || s.TargetRuntimeId is null || s.Element is not { } element)
         {
             return Error(NotFound);
         }
@@ -75,7 +75,7 @@ internal sealed partial class WindowsToolExecutor
             return Error(problem);
         }
 
-        if (s.TargetMissing || s.Element is not { } element)
+        if (s.TargetMissing || s.TargetRuntimeId is null || s.Element is not { } element)
         {
             return Error(NotFound);
         }
@@ -166,9 +166,9 @@ internal sealed partial class WindowsToolExecutor
     private async Task<(string, bool)> PressKeysAsync(AgentAction a, ExecutorState s, CancellationToken ct)
     {
         var strokes = KeyChordParser.ParseAll(a.KeyChord ?? Arg(a, "keys"));
-        if (strokes is null)
+        if (strokes is not { Count: 1 })
         {
-            return Error("unknown key name; use names like enter, tab, escape, ctrl+t, alt+left, pagedown, f5");
+            return Error("press exactly one key chord per call, then check the new focus; use names like enter, tab, escape, ctrl+t, alt+left, pagedown, f5");
         }
 
         if (await CheckFocusAsync(s, ct).ConfigureAwait(false) is { } problem)
@@ -176,7 +176,7 @@ internal sealed partial class WindowsToolExecutor
             return Error(problem);
         }
 
-        if (!await Task.Run(() => InputSender.SendStrokes(strokes), ct).ConfigureAwait(false))
+        if (!await Task.Run(() => InputSender.SendStroke(strokes[0]), ct).ConfigureAwait(false))
         {
             return Error("the key press was blocked by Windows");
         }
@@ -274,7 +274,7 @@ internal sealed partial class WindowsToolExecutor
             return "no window is in front";
         }
 
-        if (s.Hwnd != 0 && fg != s.Hwnd)
+        if (s.Hwnd == 0 || fg != s.Hwnd)
         {
             return "the window in front changed; call read_screen again";
         }
@@ -296,7 +296,7 @@ internal sealed partial class WindowsToolExecutor
 
         if (s.TargetRuntimeId is null)
         {
-            return null;
+            return "the keyboard focus could not be identified; call read_screen again or ask the user";
         }
 
         string? now = null;
@@ -309,7 +309,12 @@ internal sealed partial class WindowsToolExecutor
             return "the app is not responding; try again in a moment";
         }
 
-        return now is not null && now != s.TargetRuntimeId ? "the keyboard focus moved; call read_screen again" : null;
+        if (now is null || now != s.TargetRuntimeId)
+        {
+            return "the keyboard focus moved or could not be verified; call read_screen again";
+        }
+
+        return CheckWindow(s);
     }
 
     private async Task<string> AfterActionAsync(ExecutorState s, CancellationToken ct)

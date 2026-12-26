@@ -22,7 +22,7 @@ Mubsir reads it, finds it or does it.
 
 Most AI assistants live in a chat box and tell you what to click. **Mubsir does the clicking.** It reads your screen, works your apps, reads your documents and answers out loud. It runs next to the NVDA screen reader and never needs you to look.
 
-Mubsir started as something one person needed: a grandfather who can't see the screen any more and speaks Arabic first. It's free and open source, and you bring your own keys.
+Mubsir started from the need for an Arabic-first assistant for blind and low-vision users. It's free and open source, and you bring your own keys.
 
 ```
 افتح جوجل وابحث عن مواعيد الصلاة

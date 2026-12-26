@@ -314,7 +314,7 @@ public sealed class AgentLoop(
     }
 
     private static bool NeedsKeyPress(ConfirmKind kind) =>
-        kind is ConfirmKind.Delete or ConfirmKind.Pay or ConfirmKind.Buy or ConfirmKind.Transfer or ConfirmKind.Install or ConfirmKind.Restart or ConfirmKind.SignOut;
+        kind is ConfirmKind.Delete or ConfirmKind.Pay or ConfirmKind.Buy or ConfirmKind.Transfer or ConfirmKind.Install or ConfirmKind.Restart or ConfirmKind.SignOut or ConfirmKind.Clipboard;
 
     private async Task<ConfirmOutcome> ConfirmAsync(string prompt, bool byKey, CancellationToken ct)
     {

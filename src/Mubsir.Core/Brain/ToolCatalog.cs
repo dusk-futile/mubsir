@@ -155,12 +155,6 @@ public static class ToolCatalog
             "Ask the user one short question and wait for the spoken answer. Use when the request is ambiguous or you are stuck.",
             Str("question", "The question, short, in the user's language.")),
 
-        Tool(ToolNames.ClickOn,
-            "Click something by looking at the screen, as a person would with a mouse. Use it only when the thing has no element id, "
-            + "for example in games, drawing apps, video players or pictures of buttons. It costs more and is slower than invoke.",
-            Str("target", "What to click, described so it can be seen, e.g. 'the green play button in the middle'."),
-            Choice("button", "How to click; null means a normal left click.", nullable: true, "left", "right", "double")),
-
         Tool(ToolNames.OpenFile,
             "Open a file in its normal app: documents, pictures, audio and video. An installer (exe or msi) needs the user's key press first. Scripts can't be opened.",
             Str("path", "Full path of the file.")),
@@ -170,7 +164,7 @@ public static class ToolCatalog
             Str("path", "Full path of the new folder.")),
 
         Tool(ToolNames.ReadClipboard,
-            "Read the text the user copied. Use it after copying with ctrl+c, or when they ask what they copied."),
+            "Read the text the user copied only after they physically confirm sending it to the AI service. Never ask to read confidential clipboard content."),
 
         Tool(ToolNames.Wait,
             "Wait for something to finish, such as a page loading or a download.",

@@ -81,14 +81,14 @@ internal static class AppText
             "قبل أن أستخدم الذكاء الاصطناعي، هذا ملخص الخصوصية. "
             + "عندما تضغط مفتاح التحدث يذهب صوتك إلى الخدمة التي وضعت مفتاحها، Fish Audio أو Gemini من Google، لتحويله إلى نص. "
             + "ويذهب طلبك، مع نص الشاشة اللازم، إلى Gemini من Google، أو Claude لو وضعت مفتاحه، ليجيب أو ينفذ. والطلبات المجانية قد تستخدمها Google وFish Audio لتحسين خدماتهما. "
-            + "كلمات المرور وأرقام البطاقات ورموز التحقق لا تخرج من جهازك أبدًا، وفي صفحات البنوك يتوقف الذكاء الاصطناعي. "
+            + "نحجب الأسرار التي نستطيع اكتشافها من النص، ولكن قد يفشل الاكتشاف. لا تنطق أو تكتب كلمات المرور أو أرقام البطاقات أو رموز التحقق في الطلب. إرسال الصور مغلق افتراضيًا ويتطلب موافقة منفصلة لكل صورة. "
             + "ويمكنك أن تقول: الوضع الخاص، فيتوقف كل إرسال إلى الإنترنت. "
             + "والردود العربية المنطوقة تذهب إلى Fish Audio لتحويلها إلى صوت. "
             + "اضغط إدخال للموافقة، أو Escape ليبقى الذكاء الاصطناعي متوقفًا.",
             "Before I use the AI, here is the privacy summary. "
             + "When you hold the talk key, your voice goes to the service you gave a key for, Fish Audio or Google's Gemini, to turn it into text. "
             + "Your request, with the screen text it needs, goes to Google's Gemini, or to Claude if you added its key, to answer or act. Google and Fish Audio may use free requests to improve their services. "
-            + "Passwords, card numbers and verification codes never leave this computer, and the AI is off on bank pages. "
+            + "Detected secrets are removed from text, but detection can miss them. Do not dictate or type passwords, card numbers or verification codes into requests. Cloud images are off by default and require separate approval for every image. "
             + "You can say: private mode, to stop everything going to the internet. "
             + "Spoken Arabic replies go to Fish Audio to become a voice. "
             + "Press Enter to agree, or Escape to keep the AI off."),

@@ -6,6 +6,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 env:
   CI: 'true'
@@ -32,6 +34,11 @@ jobs:
       - name: Build
         shell: pwsh
         run: pwsh scripts/package.ps1 -Version $env:GITHUB_REF_NAME
+
+      - name: Attest release ZIP provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: 'out/Mubsir-*-win-x64.zip'
 
       - name: Publish
         env:

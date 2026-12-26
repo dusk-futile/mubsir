@@ -123,21 +123,54 @@ public class FullControlTests
         Assert.Equal(new ClickSpot(500, 250, "Play"), spot);
     }
 
-    [Fact]
-    public void Clicking_by_sight_still_asks_before_paying()
+    [Theory]
+    [InlineData("Play")]
+    [InlineData("Pay now")]
+    [InlineData("")]
+    public void Clicking_by_sight_blocks_unverified_model_labels(string label)
     {
-        var pay = new UiNode { Role = "button", Name = "Pay now", AutomationId = "the green button" };
-        Assert.Equal(ActionTier.Confirm, Check(ToolNames.ClickOn, target: pay).Tier);
-        var play = new UiNode { Role = "button", Name = "Play", AutomationId = "the play button" };
-        Assert.Equal(ActionTier.Allow, Check(ToolNames.ClickOn, target: play).Tier);
+        var target = new UiNode { Role = "button", Name = label, AutomationId = "the button" };
+        Assert.Equal(ActionTier.Block, Check(ToolNames.ClickOn, target: target).Tier);
+        Assert.Equal(ActionTier.Block, Check(ToolNames.ClickOn, target: target, task: new TaskContext { UntrustedContentSeen = true }).Tier);
     }
 
-    [Fact]
-    public void A_click_by_sight_a_page_could_have_asked_for_needs_the_user()
+    [Theory]
+    [InlineData("tab enter")]
+    [InlineData("shift+tab;ret")]
+    [InlineData("ctrl+l\nctrl+shift+enter")]
+    [InlineData("tab,enter")]
+    [InlineData("down down")]
+    [InlineData("space delete")]
+    [InlineData("tab")]
+    public void A_second_key_needs_a_new_policy_check(string keys)
     {
-        var task = new TaskContext { UntrustedContentSeen = true };
-        var play = new UiNode { Role = "button", Name = "Play", AutomationId = "the play button" };
-        Assert.Equal(ActionTier.Confirm, Check(ToolNames.ClickOn, target: play, task: task).Tier);
+        var target = new UiNode { Role = "edit", Name = "Search", IsEditable = true, IsSearchBox = true };
+        PolicyDecision decision = Check(ToolNames.PressKeys, new Dictionary<string, string?> { ["keys"] = keys }, target);
+        if (keys == "tab")
+        {
+            Assert.Equal(ActionTier.Allow, decision.Tier);
+        }
+        else
+        {
+            Assert.Equal(ActionTier.Block, decision.Tier);
+            Assert.Equal(ReasonCodes.Keys, decision.ReasonCode);
+        }
+    }
+
+    [Theory]
+    [InlineData("tab", "tab")]
+    [InlineData("PAGE DOWN", "pagedown")]
+    [InlineData("shift + TAB", "shift+tab")]
+    [InlineData("arrowleft", "left")]
+    [InlineData("control+home", "ctrl+home")]
+    [InlineData("return", "enter")]
+    [InlineData(",", "comma")]
+    public void Single_navigation_and_punctuation_chords_have_one_canonical_form(string keys, string canonical)
+    {
+        var target = new UiNode { Role = "edit", Name = "Search", IsEditable = true, IsSearchBox = true };
+        Assert.Equal(canonical, Assert.Single(KeyChords.Parse(keys)));
+        Assert.Equal(canonical, Assert.Single(KeyChords.Parse(canonical)));
+        Assert.Equal(ActionTier.Allow, Check(ToolNames.PressKeys, new Dictionary<string, string?> { ["keys"] = keys }, target).Tier);
     }
 
     [Fact]
@@ -169,9 +202,16 @@ public class FullControlTests
         Assert.Equal(ConfirmKind.Install, decision.Facts?.Kind);
     }
 
-    [Fact]
-    public void Reading_the_clipboard_after_a_page_was_read_needs_the_user() =>
-        Assert.Equal(ActionTier.Confirm, Check(ToolNames.ReadClipboard, task: new TaskContext { UntrustedContentSeen = true }).Tier);
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Reading_the_clipboard_always_requires_informed_key_confirmation(bool untrusted)
+    {
+        PolicyDecision decision = Check(ToolNames.ReadClipboard, task: new TaskContext { UntrustedContentSeen = untrusted });
+        Assert.Equal(ActionTier.Confirm, decision.Tier);
+        Assert.Equal(ConfirmKind.Clipboard, decision.Facts?.Kind);
+        Assert.Contains("AI service", ConfirmationBuilder.Build(decision.Facts!, Lang.English));
+    }
 
     [Fact]
     public void Every_voice_has_a_number_an_id_and_no_signed_link()

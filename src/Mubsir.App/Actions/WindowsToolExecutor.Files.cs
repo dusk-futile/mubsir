@@ -421,12 +421,12 @@ internal sealed partial class WindowsToolExecutor
 
     private async Task<(string Answer, string? Error)> AskBrainAsync(string prompt, byte[]? jpeg, Lang lang, CancellationToken ct)
     {
-        if (_brain is null)
+        if (_brain is null || _settings is null || _settings.Settings.PrivateMode || !_settings.Profile.CloudConsentGiven)
         {
-            return ("", "the AI is not available");
+            return ("", "the AI is unavailable or cloud processing is disabled");
         }
 
-        var settings = _settings?.Settings ?? new MubsirSettings();
+        var settings = _settings.Settings;
         var profile = _settings?.Profile ?? new UserProfile();
         var options = new BrainSessionOptions(
             BrainMode.QuickAnswer,

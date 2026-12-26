@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Mubsir.Core.Logging;
+using Mubsir.Core.Policy;
 using Mubsir.Core.Setup;
 
 namespace Mubsir.App.Storage;
@@ -54,6 +55,15 @@ internal sealed class SecretStore
 
             Dpapi.WriteFile(_path, JsonSerializer.Serialize(next, StorageJson.Default.DictionaryStringString));
             _values = next;
+        }
+    }
+
+    /// <summary>Scrub both recognized credentials and exact locally saved keys without exposing the keys.</summary>
+    public string RedactForCloud(string text)
+    {
+        lock (_gate)
+        {
+            return Redactor.RedactCredentials(text, _values.Values);
         }
     }
 

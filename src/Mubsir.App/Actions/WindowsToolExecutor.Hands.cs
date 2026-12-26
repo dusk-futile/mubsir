@@ -1,4 +1,3 @@
-using System.Globalization;
 using Mubsir.App.Actions.Interop;
 using Mubsir.App.Native;
 using Mubsir.App.Screen.Interop;
@@ -35,55 +34,6 @@ internal sealed partial class WindowsToolExecutor
 
         var (answer, error) = await AskBrainAsync(BookDescriber.Prompt(card), null, provider.Profile.PreferredLanguage, ct).ConfigureAwait(false);
         return error is null && BookDescriber.Parse(answer) is { } described ? BookDescriber.Apply(card, described) : null;
-    }
-
-    /// <summary>Looks at the window for the thing to click. The label goes to the policy like any other button's name.</summary>
-    private async Task<(UiNode? Node, (int X, int Y)? Spot)> LocateAsync(string? description, nint hwnd, Lang lang, CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(description) || !ScreenNative.TryGetFrameBounds(hwnd, out var bounds))
-        {
-            return (null, null);
-        }
-
-        byte[]? jpeg = await _screen.CaptureForegroundJpegAsync(ct).ConfigureAwait(false);
-        if (jpeg is null)
-        {
-            return (null, null);
-        }
-
-        var (answer, error) = await AskBrainAsync(string.Format(CultureInfo.InvariantCulture, ClickSpot.Prompt, description), jpeg, lang, ct).ConfigureAwait(false);
-        if (error is not null || ClickSpot.Parse(answer) is not { } spot)
-        {
-            return (null, null);
-        }
-
-        int x = bounds.Left + (int)((long)bounds.Width * spot.X / 1000);
-        int y = bounds.Top + (int)((long)bounds.Height * spot.Y / 1000);
-        var node = new UiNode { Role = "button", Name = spot.Label.Length > 0 ? spot.Label : description, AutomationId = description };
-        return (node, (x, y));
-    }
-
-    private async Task<(string, bool)> ClickOnAsync(AgentAction a, ExecutorState s, CancellationToken ct)
-    {
-        if (s.ClickSpot is not { } spot)
-        {
-            return Error("that couldn't be found on the screen; read the screen again or ask the user");
-        }
-
-        if (ScreenNative.GetForegroundWindow() != s.Hwnd)
-        {
-            return Error("the window changed before the click, so nothing was clicked");
-        }
-
-        string button = Arg(a, "button") ?? "left";
-        bool sent = await Task.Run(() => InputSender.Click(spot.X, spot.Y, button), ct).ConfigureAwait(false);
-        if (!sent)
-        {
-            return Error("Windows did not take the click");
-        }
-
-        await Task.Delay(SettleDelay, ct).ConfigureAwait(false);
-        return Ok($"Clicked \"{ScreenText.Short(a.Target?.Name, 60)}\". Call read_screen to see what happened.");
     }
 
     private async Task<(string, bool)> OpenFileAsync(AgentAction a, CancellationToken ct)

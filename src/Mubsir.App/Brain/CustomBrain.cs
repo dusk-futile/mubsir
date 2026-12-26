@@ -29,8 +29,8 @@ internal sealed class CustomBrain(SecretStore secrets, SettingsProvider settings
 
     private sealed class Session(CustomBrain owner, BrainSessionOptions options) : IBrainSession
     {
-        // ponytail: every turn of the task is sent each time (old screen snapshots shortened), and the answer isn't
-        // streamed. A task ends after 15 steps; drop old turns and stream if tasks grow or the first word feels late.
+        // Requests include the task history, with older screen snapshots shortened. Responses are not streamed.
+        // Reconsider history limits and streaming if longer tasks increase latency.
         private readonly JsonArray _messages = [];
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;

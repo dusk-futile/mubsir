@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Mubsir.Core.Policy;
 
-internal static class KeyChords
+public static class KeyChords
 {
     private static readonly string[] ModifierOrder = ["ctrl", "shift", "alt", "win"];
 
@@ -50,6 +50,16 @@ internal static class KeyChords
         ["arrowdown"] = "down",
         ["downarrow"] = "down",
         ["spacebar"] = "space",
+        ["volume_up"] = "volumeup",
+        ["volume_down"] = "volumedown",
+        ["mute"] = "volumemute",
+        ["volume_mute"] = "volumemute",
+        ["playpause"] = "mediaplaypause",
+        ["play_pause"] = "mediaplaypause",
+        ["nexttrack"] = "medianext",
+        ["prevtrack"] = "mediaprev",
+        ["mediaprevious"] = "mediaprev",
+        [","] = "comma",
     };
 
     public static readonly IReadOnlySet<string> Dangerous = new HashSet<string>(StringComparer.Ordinal) { "win+r", "win+x" };
@@ -64,6 +74,36 @@ internal static class KeyChords
     {
         "enter", "ctrl+enter", "alt+s", "ctrl+shift+enter",
     };
+
+    private static readonly HashSet<string> NamedKeys = new(StringComparer.Ordinal)
+    {
+        "enter", "tab", "escape", "space", "backspace", "delete", "insert", "home", "end",
+        "pageup", "pagedown", "left", "up", "right", "down",
+        "volumemute", "volumedown", "volumeup", "medianext", "mediaprev", "mediastop", "mediaplaypause",
+        "apps", "menu", "printscreen", "plus", "minus", "comma", "period", ".", "-", "=", "/", "[", "]",
+        "\\", "'", "`",
+    };
+
+    /// <summary>Validate the single canonical chord before policy or native execution.</summary>
+    public static bool IsValidChord(string chord)
+    {
+        var parts = chord.Split('+');
+        if (parts.Length == 1 && ModifierOrder.Contains(parts[0]))
+        {
+            return true;
+        }
+
+        if (!parts.Take(parts.Length - 1).All(p => ModifierOrder.Contains(p)))
+        {
+            return false;
+        }
+
+        string key = parts[^1];
+        return NamedKeys.Contains(key)
+            || (key.Length == 1 && char.IsAsciiLetterOrDigit(key[0]))
+            || (key.Length is >= 2 and <= 3 && key[0] == 'f'
+                && int.TryParse(key.AsSpan(1), out int function) && function is >= 1 and <= 24);
+    }
 
     public static List<string> Parse(string? keys)
     {
@@ -89,7 +129,7 @@ internal static class KeyChords
             sb.Append(s[i]);
         }
 
-        foreach (var part in sb.ToString().Split([' ', ',', ';', '\t', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        foreach (var part in sb.ToString().Split([' ', ';', '\t', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {
             var chord = Normalize(part);
             if (chord.Length > 0)

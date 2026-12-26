@@ -160,6 +160,7 @@ internal sealed class SetupCoordinator(AppServices app, SecretStore secrets, Use
             "ReadFullTashkeel" => s.ReadFullTashkeel,
             "SaveSessions" => s.SaveSessions,
             "EncryptSessions" => s.EncryptSessions,
+            "AllowCloudImages" => s.AllowCloudImages,
             "LightMode" => s.LightMode == true,
             _ => false,
         };
@@ -174,6 +175,7 @@ internal sealed class SetupCoordinator(AppServices app, SecretStore secrets, Use
         "ReadFullTashkeel" => s with { ReadFullTashkeel = value },
         "SaveSessions" => s with { SaveSessions = value },
         "EncryptSessions" => s with { EncryptSessions = value },
+        "AllowCloudImages" => s with { AllowCloudImages = value },
         "LightMode" => s with { LightMode = value },
         _ => s,
     });

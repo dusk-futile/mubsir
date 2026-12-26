@@ -93,6 +93,7 @@ public enum ConfirmKind
     Post,
     Accept,
     Generic,
+    Clipboard,
 }
 
 public sealed record ConfirmationFacts
@@ -160,4 +161,6 @@ public static class ReasonCodes
     public const string ConfirmUntrustedUrl = "confirm.untrusted_url";
     public const string ConfirmUntrustedRemember = "confirm.untrusted_remember";
     public const string ConfirmRemember = "confirm.remember";
+    public const string ConfirmClipboard = "confirm.clipboard";
+    public const string UnverifiedClick = "blocked.unverified_click";
 }

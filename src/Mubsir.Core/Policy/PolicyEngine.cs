@@ -117,11 +117,24 @@ public sealed class PolicyEngine
             return Block(ReasonCodes.PrivateNoScreenshot);
         }
 
+        // A model-selected coordinate and label aren't an independently identified control.
+        if (tool == ToolNames.ClickOn)
+        {
+            return Block(ReasonCodes.UnverifiedClick);
+        }
+
         return null;
     }
 
     private static PolicyDecision? CheckKeys(AgentAction a, List<string> chords)
     {
+        // The focus/context used by policy is valid for one keystroke only. Even repeated
+        // navigation may switch controls, pages or windows; re-prepare every subsequent chord.
+        if (chords.Count != 1 || !KeyChords.IsValidChord(chords[0]))
+        {
+            return Block(ReasonCodes.Keys);
+        }
+
         var target = a.Target;
         bool editable = target is not null && IsEditable(target);
         foreach (var chord in chords)
@@ -428,17 +441,11 @@ public sealed class PolicyEngine
             case ToolNames.Invoke:
                 return ConfirmClick(a, task, chord: null);
 
-            case ToolNames.ClickOn:
-                return ConfirmClick(a, task, chord: null)
-                    ?? (task.UntrustedContentSeen
-                        ? Confirm(ReasonCodes.ConfirmUntrustedClick, new ConfirmationFacts { Kind = ConfirmKind.Generic, ButtonName = a.Target?.Name, SuggestedByPage = true, ToolName = tool })
-                        : null);
-
             case ToolNames.OpenFile when PolicyRules.KindOfFile(FirstPath(a)) == OpenFileKind.Installer:
                 return Confirm(ReasonCodes.ConfirmVerb, new ConfirmationFacts { Kind = ConfirmKind.Install, ButtonName = FileName(FirstPath(a) ?? string.Empty), ToolName = tool });
 
-            case ToolNames.ReadClipboard when task.UntrustedContentSeen:
-                return Confirm(ReasonCodes.ConfirmUntrustedClick, new ConfirmationFacts { Kind = ConfirmKind.Generic, ButtonName = "clipboard", SuggestedByPage = true, ToolName = tool });
+            case ToolNames.ReadClipboard:
+                return Confirm(ReasonCodes.ConfirmClipboard, new ConfirmationFacts { Kind = ConfirmKind.Clipboard, SuggestedByPage = task.UntrustedContentSeen, ToolName = tool });
 
             case ToolNames.PressKeys:
                 return ConfirmKeys(a, task, chords);

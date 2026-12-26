@@ -143,7 +143,12 @@ internal sealed class MubsirHost
         fishVoice.KeyRejected += status => app.SayNow(status == 402 ? AppPhrase.FishNoCredit : AppPhrase.FishKeyRejected);
         using var companion = settings.Settings.ShowNotch ? new CompanionBridge(speech, recorder, _log) : null;
         app.Companion = companion;
-        app.Brain = Create<IBrain>("brain", () => new BrainRouter(new ClaudeBrain(secrets, _log), new GeminiBrain(secrets, settings, _log), new CustomBrain(secrets, settings, _log), secrets, settings));
+        var imageApproval = new ImageUploadApproval(settings, secrets, screen, confirmer);
+        app.Brain = Create<IBrain>("brain", () => new PrivacyBrain(
+            new BrainRouter(new ClaudeBrain(secrets, _log), new GeminiBrain(secrets, settings, _log), new CustomBrain(secrets, settings, _log), secrets, settings),
+            () => !settings.Settings.PrivateMode && !settings.Settings.MubsirPaused && settings.Profile.CloudConsentGiven,
+            secrets.RedactForCloud,
+            imageApproval.ApproveAsync));
         if (screen is not null)
         {
             var positions = new ReadingPositions(AppPaths.PositionsFile);
